@@ -1,5 +1,12 @@
 <?php
 session_start();
+
+// 🔒 Prevent back after logout
+header("Cache-Control: no-cache, no-store, must-revalidate"); // HTTP 1.1
+header("Pragma: no-cache"); // HTTP 1.0
+header("Expires: 0"); // Proxies
+
+// ✅ Redirect if not logged in as admin
 if(!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     header("Location: login.php");
     exit;
@@ -113,6 +120,19 @@ pre {background:#f0f0f0; padding:8px; border-radius:6px; overflow-x:auto;}
 </tr>
 <?php endwhile; ?>
 </table>
+
+<script>
+// 🔒 Extra client-side protection
+window.addEventListener("pageshow", function(event) {
+    if (event.persisted || (performance && performance.navigation.type === 2)) {
+        window.location.reload(true);
+    }
+});
+
+window.onpopstate = function() {
+    window.location.href = "login.php";
+};
+</script>
 
 </body>
 </html>

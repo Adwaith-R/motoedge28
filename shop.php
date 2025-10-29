@@ -1,8 +1,20 @@
 <?php
 session_start();
-if(!isset($_SESSION['user_id'])) header("Location: login.php");
-require 'db.php'; // Include DB connection
+
+// 🧠 Stronger cache prevention (forces browser reload)
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+header("Expires: 0");
+
+// 🚫 Redirect to login if not logged in
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+require 'db.php';
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,8 +49,6 @@ button.remove {background:#ccc;color:#333;border-radius:4px;padding:2px 6px;marg
 button.remove:hover {background:#ff4500;color:white;}
 button.qty-btn {background:#ddd;padding:2px 6px;margin:0 2px;border-radius:4px;cursor:pointer;transition:0.2s;}
 button.qty-btn:hover {background:#ff4500;color:white;}
-
-/* Checkout table styling */
 #checkout-table {width:100%; border-collapse: collapse; margin-top:10px;}
 #checkout-table th, #checkout-table td {padding:8px; border:1px solid #ddd; text-align:center;}
 #checkout-table th {background:#ff4500; color:white;}
@@ -87,7 +97,6 @@ button.qty-btn:hover {background:#ff4500;color:white;}
 </tr>
 </thead>
 <tbody>
-<!-- JS will populate items here -->
 </tbody>
 <tfoot>
 <tr>
@@ -104,7 +113,6 @@ button.qty-btn:hover {background:#ff4500;color:white;}
 </section>
 
 <script>
-// Fetch products dynamically from database
 const products = <?php
 $result = $conn->query("SELECT * FROM products ORDER BY id DESC");
 $all = [];
@@ -114,7 +122,7 @@ while($row = $result->fetch_assoc()) {
         'name' => $row['name'],
         'price' => (float)$row['price'],
         'type' => $row['type'],
-        'img' => 'images/' . $row['img'] // Correct folder path
+        'img' => 'images/' . $row['img']
     ];
 }
 echo json_encode($all);
@@ -122,7 +130,6 @@ echo json_encode($all);
 
 let cart = [];
 
-// Display products
 function displayProducts(list){
   const container = document.getElementById("product-list");
   container.innerHTML = "";
@@ -135,14 +142,12 @@ function displayProducts(list){
   });
 }
 
-// Filter products
 function filterProducts(type){
   showProducts();
   if(type==="all") displayProducts(products);
   else displayProducts(products.filter(p=>p.type===type));
 }
 
-// Cart functions
 function addToCart(id,name,price){
   const item = cart.find(i=>i.id===id);
   if(item) item.qty++;
@@ -203,7 +208,6 @@ function updateCheckoutTable(){
   document.getElementById("cart-data").value = JSON.stringify(cart);
 }
 
-// Section navigation
 function showCart(){ 
   document.getElementById("cart").classList.add("active"); 
   document.getElementById("products").classList.remove("active"); 
@@ -225,6 +229,20 @@ function showProducts(){
 }
 
 displayProducts(products);
+
+// 🚫 Prevent using browser "Back" after logout
+window.addEventListener("pageshow", function (event) {
+  if (event.persisted) {
+    window.location.reload(); // Force reload from server (not cache)
+  }
+});
+
+if (window.history && window.history.pushState) {
+  window.history.pushState(null, null, window.location.href);
+  window.onpopstate = function() {
+    window.location.replace("login.php"); // redirect if back is pressed
+  };
+}
 </script>
 
 </body>
