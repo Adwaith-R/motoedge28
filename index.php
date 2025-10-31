@@ -1,3 +1,18 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+$host = "localhost";
+$user = "webuser";       // use your MySQL username
+$pass = "webpassword";   // use your MySQL password
+$db   = "motoedge";      // use your database name
+
+$conn = new mysqli($host, $user, $pass, $db);
+
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,7 +68,7 @@ button:hover::before {
 button:hover {
   background:#e65c00;
   transform: translateY(-5px);
-  box-shadow: 0 6px 12px rgba(255,69,0,0.3); /* reduced glow */
+  box-shadow: 0 6px 12px rgba(255,69,0,0.3);
   animation: glow 1s infinite alternate;
 }
 
